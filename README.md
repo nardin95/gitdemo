@@ -68,3 +68,23 @@ Run all tests locally:
 ./gradlew test
 ```
 
+### End-to-End (E2E) Tests
+To run E2E tests, set the following environment variable:
+
+```
+RUN_E2E=true
+```
+
+### Swagger UI
+You can explore and test the API using Swagger UI at:
+
+```
+http://localhost:8080/swagger-ui/index.html
+```
+
+### Linting & Auto-formatting
+To automatically fix lint and formatting issues, run:
+
+```
+./gradlew spotlessApply
+```

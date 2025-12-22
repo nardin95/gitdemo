@@ -7,18 +7,16 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cache.annotation.EnableCaching;
 
 @OpenAPIDefinition(
-		info = @Info(
-				title = "GitDemo API",
-				version = "v1",
-				description = "Aggregates GitHub user + repos"
-		)
-)
+    info =
+        @Info(
+            title = "GitDemo API",
+            version = "v1",
+            description = "Aggregates GitHub user + repos"))
 @SpringBootApplication
 @EnableCaching
 public class GitDemoApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(GitDemoApplication.class, args);
-	}
-
+  public static void main(String[] args) {
+    SpringApplication.run(GitDemoApplication.class, args);
+  }
 }

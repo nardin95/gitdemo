@@ -17,23 +17,19 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class UserController {
 
-    private final UserAggregateService service;
+  private final UserAggregateService service;
 
-    @GetMapping("/{username}")
-    public UserAggregateResponse getUser(
-            @PathVariable
-            @Pattern(regexp = "^[A-Za-z0-9-]{1,39}$", message = "Invalid GitHub username")
-                    String username,
-
-            @RequestParam(name = "page", defaultValue = "1")
-            @Min(value = 1, message = "page must be >= 1")
-                    int page,
-
-            @RequestParam(name = "per_page", defaultValue = "30")
-            @Min(value = 1, message = "per_page must be >= 1")
-            @Max(value = 100, message = "per_page must be <= 100")
-                    int perPage
-    ) {
-        return service.getAggregatedUser(username, page, perPage);
-    }
+  @GetMapping("/{username}")
+  public UserAggregateResponse getUser(
+      @PathVariable @Pattern(regexp = "^[A-Za-z0-9-]{1,39}$", message = "Invalid GitHub username")
+          String username,
+      @RequestParam(name = "page", defaultValue = "1")
+          @Min(value = 1, message = "page must be >= 1")
+          int page,
+      @RequestParam(name = "per_page", defaultValue = "30")
+          @Min(value = 1, message = "per_page must be >= 1")
+          @Max(value = 100, message = "per_page must be <= 100")
+          int perPage) {
+    return service.getAggregatedUser(username, page, perPage);
+  }
 }
