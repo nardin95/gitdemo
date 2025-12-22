@@ -1,0 +1,15 @@
+spring:
+  application:
+    name: gitdemo
+
+github:
+  api:
+    connect-timeout-ms: 2000
+    read-timeout-ms: 4000
+    base-url: https://api.github.com
+    aggregation-timeout-ms: 10000
+  cache:
+    ttl: 5m
+    max-size: 1000
+  executor:
+    pool-size: 10
