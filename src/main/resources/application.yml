@@ -4,12 +4,31 @@ spring:
 
 github:
   api:
-    connect-timeout-ms: 2000
-    read-timeout-ms: 4000
+    connect-timeout-ms: 10000
+    read-timeout-ms: 20000
     base-url: https://api.github.com
-    aggregation-timeout-ms: 10000
+    aggregation-timeout-ms: 30000
   cache:
     ttl: 5m
     max-size: 1000
   executor:
     pool-size: 10
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      github:
+        failureRateThreshold: 50
+        minimumNumberOfCalls: 10
+        slidingWindowSize: 20
+        waitDurationInOpenState: 30s
+
+  retry:
+    instances:
+      github:
+        maxAttempts: 5
+        waitDuration: 300ms
+        retryExceptions:
+          - java.io.IOException
+          - org.springframework.web.client.ResourceAccessException
+          - com.branchapp.gitdemo.error.UpstreamException

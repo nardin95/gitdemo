@@ -35,7 +35,6 @@ public class UserAggregateService {
       key = "#username + ':' + #page + ':' + #perPage",
       sync = true)
   public UserAggregateResponse getAggregatedUser(String username, int page, int perPage) {
-    // FIXME: What about resilience patterns here? Resilience4j, etc
     CompletableFuture<GithubUserResponse> userFuture =
         CompletableFuture.supplyAsync(() -> githubClient.getUser(username), githubExecutor);
 

@@ -108,8 +108,8 @@ class GithubClientTest {
     when(responseSpec.body(GithubUserResponse.class)).thenThrow(timeout);
 
     assertThatThrownBy(() -> githubClient.getUser(username))
-        .isInstanceOf(UpstreamException.class)
-        .hasMessage("GitHub is unavailable (timeout/connection).");
+        .isInstanceOf(ResourceAccessException.class)
+        .hasMessage("I/O timeout");
   }
 
   @Test

@@ -3,6 +3,8 @@ package com.branchapp.gitdemo.client;
 import com.branchapp.gitdemo.dto.GithubRepoResponse;
 import com.branchapp.gitdemo.dto.GithubUserResponse;
 import com.branchapp.gitdemo.error.UpstreamException;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +21,8 @@ public class GithubClient {
 
   private final RestClient restClient;
 
+  @CircuitBreaker(name = "github")
+  @Retry(name = "github")
   public GithubUserResponse getUser(String username) {
     try {
       return restClient
@@ -30,10 +34,12 @@ public class GithubClient {
       throw handleErrorResponseFromGithub(username, "GET /users/{username}", e);
     } catch (ResourceAccessException e) {
       log.error("GitHub call failed (timeout/connection). username={}", username, e);
-      throw new UpstreamException(503, "GitHub is unavailable (timeout/connection).", e);
+      throw e;
     }
   }
 
+  @CircuitBreaker(name = "github")
+  @Retry(name = "github")
   public List<GithubRepoResponse> getRepos(String username, int page, int perPage) {
     try {
       return restClient
@@ -51,7 +57,7 @@ public class GithubClient {
       throw handleErrorResponseFromGithub(username, "GET /users/{username}/repos", e);
     } catch (ResourceAccessException e) {
       log.error("GitHub call failed (timeout/connection). username={}", username, e);
-      throw new UpstreamException(503, "GitHub is unavailable (timeout/connection).", e);
+      throw e;
     }
   }
 
@@ -59,13 +65,23 @@ public class GithubClient {
       String username, String call, RestClientResponseException e) {
     int status = e.getStatusCode().value();
 
-    log.warn("GitHub call failed. username={} call={} status={}", username, call, status);
+    log.warn(
+        "GitHub call failed. username={} call={} status={} message={} stackTrace{}",
+        username,
+        call,
+        status,
+        e.getMessage(),
+        e.getStackTrace());
 
     if (status == 404) {
       return new UpstreamException(404, "User not found.");
     }
     if (status == 403 || status == 429) {
       return new UpstreamException(status, "GitHub rate limit exceeded. Try again later.");
+    }
+
+    if (status >= 500 && status <= 599) {
+      return new UpstreamException(status, "GitHub is temporarily unavailable. Try again later.");
     }
 
     return new UpstreamException(502, "GitHub request failed.");

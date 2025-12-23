@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.ResourceAccessException;
 
 @RestControllerAdvice
 @Slf4j
@@ -41,6 +42,17 @@ public class GlobalExceptionHandler {
 
     return ResponseEntity.status(ex.status())
         .body(ApiError.of(ex.status(), ex.getMessage(), req.getRequestURI()));
+  }
+
+  @ExceptionHandler(ResourceAccessException.class)
+  public ResponseEntity<ApiError> handleResourceAccess(
+      ResourceAccessException ex, HttpServletRequest req) {
+    log.error("Upstream unavailable. path={} message={}", req.getRequestURI(), ex.getMessage(), ex);
+    int status = 503;
+    return ResponseEntity.status(status)
+        .body(
+            ApiError.of(
+                status, "GitHub is unavailable (timeout/connection).", req.getRequestURI()));
   }
 
   @ExceptionHandler(CompletionException.class)
